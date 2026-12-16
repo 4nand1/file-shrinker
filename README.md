@@ -12,7 +12,7 @@
 
 ## Install
 
-Works on Apple silicon and Intel Macs.
+Built for Apple silicon and Intel. Not yet tested on an Intel Mac.
 
 1. Download `Shahagch.zip` from [Releases](../../releases), unzip, move `Shahagch.app` to Applications.
 2. The app is not notarized. After the first launch attempt open **System Settings → Privacy & Security** and click **Open Anyway**.
