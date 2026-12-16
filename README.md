@@ -1,5 +1,7 @@
 # Shahagch (Шахагч)
 
+<img src="icon.png" width="96" alt="Shahagch icon">
+
 "File is too large." Drop it here, pick 1, 2, 5 or 10 MB, get a copy that fits. Nothing is uploaded anywhere.
 
 ![Shahagch](screenshot.png)
