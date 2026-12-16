@@ -29,4 +29,11 @@ Early version. The compression is covered by `Shahagch --selftest`. Drag and dro
 
 Анкет, цахим үйлчилгээнд файл хэт том гэвэл энд чирээд 1, 2, 5, 10 MB-аас сонго. Жижиг хуулбар хажууд нь үүснэ, эх файл хэвээр үлдэнэ. Файл интернэт рүү илгээгдэхгүй.
 
+## More small Mac tools
+
+- [Mixi](https://github.com/4nand1/mixi): per-app volume
+- [TextCrop](https://github.com/4nand1/textcrop): copy text from anywhere on screen
+- [Usgeer](https://github.com/4nand1/usgeer): Mongolian amount in words
+- [Bileg](https://github.com/4nand1/bileg): Mongolian lunar calendar
+
 MIT
