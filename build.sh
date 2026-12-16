@@ -2,10 +2,12 @@
 # Builds Shahagch.app (ad-hoc signed) without Xcode.
 set -e
 cd "$(dirname "$0")"
-swift build -c release
+# Universal: Apple silicon and Intel.
+for arch in arm64 x86_64; do swift build -c release --triple "$arch-apple-macosx13.4"; done
 rm -rf Shahagch.app
 mkdir -p Shahagch.app/Contents/MacOS
-cp "$(swift build -c release --show-bin-path)/Shahagch" Shahagch.app/Contents/MacOS/Shahagch
+lipo -create -output Shahagch.app/Contents/MacOS/Shahagch \
+    .build/arm64-apple-macosx/release/Shahagch .build/x86_64-apple-macosx/release/Shahagch
 cat > Shahagch.app/Contents/Info.plist <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

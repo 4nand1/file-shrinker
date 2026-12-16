@@ -50,6 +50,10 @@ struct Row: Identifiable {
             case .cannotReach:
                 rows[index].message = text("Уншигдахуйц чанартай ийм жижиг болгож чадсангүй",
                                            "Cannot get that small and stay readable")
+            case .animated:
+                rows[index].message = text("Хөдөлгөөнт GIF дэмжихгүй", "Animated GIFs are not supported")
+            case .cannotSave:
+                rows[index].message = text("Тэр хавтсанд хадгалж чадсангүй", "Could not save next to the original")
             case .locked:
                 rows[index].message = text("Нууц үгтэй PDF", "Password-protected PDF")
             default:

@@ -11,7 +11,7 @@ enum Shrink {
         var textLost = false
     }
 
-    enum Failure: Error { case unreadable, alreadySmall, cannotReach, locked }
+    enum Failure: Error { case unreadable, alreadySmall, cannotReach, locked, animated, cannotSave }
 
     /// Writes a smaller copy next to the original, never over it.
     static func file(_ url: URL, under limit: Int) throws -> Result {
@@ -31,7 +31,7 @@ enum Shrink {
             target = folder.appendingPathComponent("\(base)-\(index).\(ext)")
             index += 1
         }
-        try data.write(to: target, options: .withoutOverwriting)
+        do { try data.write(to: target, options: .withoutOverwriting) } catch { throw Failure.cannotSave }
         return Result(url: target, bytes: data.count)
     }
 
@@ -70,6 +70,10 @@ enum Shrink {
               let width = properties[kCGImagePropertyPixelWidth] as? Int,
               let height = properties[kCGImagePropertyPixelHeight] as? Int
         else { throw Failure.unreadable }
+        // A JPEG would keep only the first frame.
+        if CGImageSourceGetType(source) as String? == UTType.gif.identifier, CGImageSourceGetCount(source) > 1 {
+            throw Failure.animated
+        }
         var side = max(width, height)
         while side >= 600 {
             guard let picture = load(source, side: side) else { throw Failure.unreadable }
