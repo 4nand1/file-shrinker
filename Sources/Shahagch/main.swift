@@ -47,6 +47,13 @@ func selftest() {
     check(scanned.map { $0.bytes <= limit && PDFDocument(url: $0.url)?.pageCount == 3 } == true,
           "scanned PDF fits with all pages")
 
+    let gif = folder.appendingPathComponent("moving.gif")
+    let frames = CGImageDestinationCreateWithURL(gif as CFURL, UTType.gif.identifier as CFString, 2, nil)!
+    for _ in 0 ..< 2 { CGImageDestinationAddImage(frames, noise(1200, 1200), nil) }
+    CGImageDestinationFinalize(frames)
+    do { _ = try Shrink.file(gif, under: limit); check(false, "animated GIF refused") }
+    catch { check(error as? Shrink.Failure == .animated, "animated GIF refused") }
+
     let broken = folder.appendingPathComponent("broken.pdf")
     try! Data(repeating: 7, count: limit + 1).write(to: broken)
     do { _ = try Shrink.file(broken, under: limit); check(false, "broken file rejected") }
