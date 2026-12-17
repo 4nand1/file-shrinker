@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 let mongolian = Locale.preferredLanguages.first?.hasPrefix("mn") == true
 func text(_ mn: String, _ en: String) -> String { mongolian ? mn : en }
@@ -75,13 +76,15 @@ struct Panel: View {
             .pickerStyle(.segmented)
             VStack(spacing: 6) {
                 Image(systemName: "arrow.down.doc").font(.system(size: 34))
-                Text(text("Зураг эсвэл PDF-ээ энд чирнэ үү", "Drop images or PDFs here"))
+                Text(text("Зураг эсвэл PDF-ээ энд чирнэ үү, эсвэл дарж сонгоно уу", "Drop images or PDFs here, or click to choose"))
+                    .multilineTextAlignment(.center)
             }
             .foregroundStyle(targeted ? Color.accentColor : .secondary)
             .frame(maxWidth: .infinity, minHeight: 120)
             .background(RoundedRectangle(cornerRadius: 12)
                 .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [6]))
                 .foregroundStyle(targeted ? Color.accentColor : .secondary.opacity(0.5)))
+            .onTapGesture { choose() }
             .dropDestination(for: URL.self) { urls, _ in
                 model.add(urls)
                 return true
@@ -101,6 +104,13 @@ struct Panel: View {
         }
         .padding(16)
         .frame(width: 380)
+    }
+
+    private func choose() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.allowedContentTypes = [.image, .pdf]
+        if panel.runModal() == .OK { model.add(panel.urls) }
     }
 }
 
