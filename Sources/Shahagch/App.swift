@@ -91,6 +91,8 @@ struct Panel: View {
             } isTargeted: { targeted = $0 }
             ForEach(model.rows.prefix(5)) { row in
                 HStack {
+                    Image(systemName: row.failed ? "xmark.circle.fill" : row.output == nil ? "hourglass" : "checkmark.circle.fill")
+                        .foregroundStyle(row.failed ? .red : row.output == nil ? .secondary : .green)
                     VStack(alignment: .leading) {
                         Text(row.name).lineLimit(1).truncationMode(.middle)
                         Text(row.message).font(.caption).foregroundStyle(row.failed ? .red : .secondary)
@@ -104,6 +106,11 @@ struct Panel: View {
         }
         .padding(16)
         .frame(width: 380)
+        .overlay(alignment: .bottomTrailing) {
+            if model.rows.count > 1 {
+                Button(text("Цэвэрлэх", "Clear")) { model.rows = [] }.buttonStyle(.borderless).font(.caption).padding(8)
+            }
+        }
     }
 
     private func choose() {
