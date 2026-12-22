@@ -33,3 +33,7 @@ Early version. The compression is covered by `Shahagch --selftest`. Drag and dro
 - [Mongolian Lunar Calendar](https://github.com/4nand1/mongolian-lunar-calendar): Bileg, the Mongolian lunar calendar
 
 MIT
+
+## Design
+
+The rules shared by all these tools: [DESIGN.md](DESIGN.md).
