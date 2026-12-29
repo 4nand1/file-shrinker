@@ -47,6 +47,40 @@ func selftest() {
     check(scanned.map { $0.bytes <= limit && PDFDocument(url: $0.url)?.pageCount == 3 } == true,
           "scanned PDF fits with all pages")
 
+    // A red square in the lower left corner of the visible part, so a shifted or turned page shows.
+    let marked = folder.appendingPathComponent("marked.pdf")
+    let pages = CGContext(marked as CFURL, mediaBox: &box, nil)!
+    for _ in 0 ..< 2 {
+        pages.beginPDFPage(nil)
+        pages.draw(noise(1240, 1754), in: box)
+        pages.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        pages.fill(CGRect(x: 100, y: 200, width: 300, height: 400))
+        pages.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1))
+        pages.fill(CGRect(x: 100, y: 200, width: 60, height: 60))
+        pages.endPDFPage()
+    }
+    pages.closePDF()
+    let cropped = folder.appendingPathComponent("cropped.pdf")
+    let document = PDFDocument(url: marked)!
+    for index in 0 ..< 2 { document.page(at: index)!.setBounds(CGRect(x: 100, y: 200, width: 300, height: 400), for: .cropBox) }
+    document.page(at: 1)!.rotation = 90
+    document.write(to: cropped)
+    let result = try? Shrink.file(cropped, under: limit), kept = result.flatMap { PDFDocument(url: $0.url) }
+    /// The four corners as a viewer shows them, R for red and w for white: top left, top right, bottom left, bottom right.
+    func corners(_ index: Int) -> String {
+        guard let page = kept?.page(at: index) else { return "none" }
+        let size = page.bounds(for: .cropBox).size
+        let picture = NSBitmapImageRep(data: page.thumbnail(of: size, for: .cropBox).tiffRepresentation!)!
+        let right = picture.pixelsWide - 20, bottom = picture.pixelsHigh - 20
+        return "\(Int(size.width))x\(Int(size.height)) " + [(20, 20), (right, 20), (20, bottom), (right, bottom)].map {
+            let c = picture.colorAt(x: $0.0, y: $0.1)!.usingColorSpace(.sRGB)!
+            return c.redComponent > 0.8 && c.greenComponent < 0.4 ? "R" : c.greenComponent > 0.9 ? "w" : "?"
+        }.joined()
+    }
+    check(result?.textLost == true, "cropped pages were redrawn")
+    check(corners(0) == "300x400 wwRw", "cropped page keeps its visible part: \(corners(0))")
+    check(corners(1) == "400x300 Rwww", "cropped and turned page too: \(corners(1))")
+
     let gif = folder.appendingPathComponent("moving.gif")
     let frames = CGImageDestinationCreateWithURL(gif as CFURL, UTType.gif.identifier as CFString, 2, nil)!
     for _ in 0 ..< 2 { CGImageDestinationAddImage(frames, noise(1200, 1200), nil) }
