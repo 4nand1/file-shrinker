@@ -89,7 +89,24 @@ struct Panel: View {
                 model.add(urls)
                 return true
             } isTargeted: { targeted = $0 }
-            ForEach(model.rows.prefix(5)) { row in
+            // A file that failed must not be out of sight, so longer lists scroll.
+            if model.rows.count > 5 {
+                ScrollView { list }.frame(height: 220)
+            } else if !model.rows.isEmpty {
+                list
+            }
+            if model.rows.count > 1 {
+                Button(text("Цэвэрлэх", "Clear")) { model.rows = [] }.buttonStyle(.borderless).font(.caption)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+        }
+        .padding(16)
+        .frame(width: 380)
+    }
+
+    private var list: some View {
+        VStack(spacing: 12) {
+            ForEach(model.rows) { row in
                 HStack {
                     Image(systemName: row.failed ? "xmark.circle.fill" : row.output == nil ? "hourglass" : "checkmark.circle.fill")
                         .foregroundStyle(row.failed ? .red : row.output == nil ? .secondary : .green)
@@ -102,13 +119,6 @@ struct Panel: View {
                         Button(text("Харах", "Show")) { NSWorkspace.shared.activateFileViewerSelecting([output]) }
                     }
                 }
-            }
-        }
-        .padding(16)
-        .frame(width: 380)
-        .overlay(alignment: .bottomTrailing) {
-            if model.rows.count > 1 {
-                Button(text("Цэвэрлэх", "Clear")) { model.rows = [] }.buttonStyle(.borderless).font(.caption).padding(8)
             }
         }
     }

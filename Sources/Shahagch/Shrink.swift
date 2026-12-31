@@ -128,7 +128,8 @@ enum Shrink {
         for index in 0 ..< document.pageCount {
             let fits: Bool = autoreleasepool {
                 guard let page = document.page(at: index) else { return false }
-                var size = page.bounds(for: .mediaBox).size
+                // What a viewer shows. The rest of the page was cropped away on purpose.
+                var size = page.bounds(for: .cropBox).size
                 if page.rotation % 180 != 0 { size = CGSize(width: size.height, height: size.width) }
                 let scale = dpi / 72
                 guard let context = CGContext(data: nil, width: max(1, Int(size.width * scale)),
@@ -138,7 +139,7 @@ enum Shrink {
                 context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
                 context.fill(CGRect(x: 0, y: 0, width: context.width, height: context.height))
                 context.scaleBy(x: scale, y: scale)
-                page.draw(with: .mediaBox, to: context)
+                page.draw(with: .cropBox, to: context)
                 guard let picture = context.makeImage(), let data = jpeg(picture, quality: quality),
                       let provider = CGDataProvider(data: data as CFData),
                       let compressed = CGImage(jpegDataProviderSource: provider, decode: nil,
